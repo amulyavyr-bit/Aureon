@@ -1,7 +1,5 @@
 # Aureon
 
-# A U R E O N
-
 ### Quantitative Investment Intelligence
 
 An interactive quantitative finance research platform for equity analysis, portfolio optimisation, risk assessment and historical strategy validation.
