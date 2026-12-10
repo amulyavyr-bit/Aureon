@@ -387,7 +387,7 @@ with tabs[1]:
         st.subheader("Risk-return relationship")
 
         fig = px.scatter(
-            summary.reset_index(),
+            summary.rename_axis("Ticker").reset_index(),
             x="Annualized Volatility",
             y="Annualized Return",
             color="Sharpe Ratio",
