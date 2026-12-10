@@ -205,6 +205,16 @@ rf = st.sidebar.slider(
     step=0.25
 ) / 100
 
+initial_investment = st.sidebar.number_input(
+    "Initial investment (USD)",
+    min_value=100.0,
+    max_value=100000000.0,
+    value=10000.0,
+    step=1000.0,
+    format="%.2f",
+    help="Starting capital for historical portfolio simulations."
+)
+
 st.sidebar.markdown('<div class="sidebar-rule"></div>', unsafe_allow_html=True)
 st.sidebar.caption("BENCHMARK")
 st.sidebar.markdown("**SPY · S&P 500 ETF**")
@@ -686,12 +696,12 @@ if page == "Backtesting":
             f" — {results.index[-1]:%d %b %Y}"
         )
 
-        wealth = (1 + results).cumprod() * 10000
+        wealth = (1 + results).cumprod() * initial_investment
 
         initial_date = returns.index[split - 1]
 
         initial = pd.DataFrame(
-            [np.full(len(results.columns), 10000)],
+            [np.full(len(results.columns), initial_investment)],
             index=[initial_date],
             columns=results.columns
         )
