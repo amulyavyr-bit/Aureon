@@ -7,7 +7,7 @@ An interactive quantitative finance research platform for equity analysis, portf
 [![Live Terminal](https://img.shields.io/badge/Live%20Terminal-AUREON-CDBA91?style=for-the-badge)](https://aureon-analytics.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-Quantitative%20Finance-171A20?style=for-the-badge)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Analytics-171A20?style=for-the-badge)
-
+[![Financial Analytics Tests](https://github.com/amulyavyr-bit/Aureon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/amulyavyr-bit/Aureon/actions/workflows/tests.yml)
 ---
 
 ## Overview
