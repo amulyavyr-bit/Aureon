@@ -1,4 +1,3 @@
-
 import datetime as dt
 import numpy as np
 import pandas as pd
@@ -386,16 +385,28 @@ with tabs[1]:
     with left:
         st.subheader("Risk-return relationship")
 
-        fig = px.scatter(
-            summary.rename_axis("Ticker").reset_index(),
-            x="Annualized Volatility",
-            y="Annualized Return",
-            color="Sharpe Ratio",
-            text="index",
-            color_continuous_scale=[
-                "#34584E", GOLD
-            ]
+        fig = go.Figure(
+            data=go.Scatter(
+                x=summary["Annualized Volatility"].to_numpy(),
+                y=summary["Annualized Return"].to_numpy(),
+                text=summary.index.astype(str).tolist(),
+                mode="markers+text",
+                textposition="top center",
+                marker=dict(
+                    size=15,
+                    color=summary["Sharpe Ratio"].to_numpy(),
+                    colorscale=["#34584E", GOLD],
+                    showscale=True,
+                    colorbar=dict(title="Sharpe Ratio")
+                )
+            )
         )
+
+        fig.update_layout(
+            xaxis_title="Annualized Volatility",
+            yaxis_title="Annualized Return"
+        )
+
 
         fig.update_traces(
             marker=dict(size=15),
