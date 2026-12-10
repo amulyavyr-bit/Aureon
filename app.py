@@ -86,6 +86,12 @@ h1 {font-size:2rem!important;} h2 {font-size:1.5rem!important;} h3 {font-size:1.
 [data-testid="stSidebar"] [data-baseweb="tag"] {background:#343044!important;color:#E8E8EC!important;border-radius:3px;}
 [data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] p {font-size:1.35rem;}
 
+.nav-label {display:block;line-height:1.5;padding:4px 0 8px;margin:0;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.55rem;}
+[data-testid="stSidebar"] [data-testid="stButton"] button {justify-content:flex-start!important;text-align:left!important;}
+[data-testid="stSidebar"] [data-testid="stButton"] button [data-testid="stMarkdownContainer"] {width:100%;text-align:left!important;}
+[data-testid="stSidebar"] [data-testid="stButton"] button p {text-align:left!important;margin:0;}
+.aureon-subtitle {margin-bottom:10px;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -164,7 +170,8 @@ if "research_page" not in st.session_state:
     st.session_state.research_page = pages[0]
 
 with st.sidebar:
-    st.markdown('<div class="aureon-brand">aureon.</div><div class="aureon-subtitle">Investment research</div><div class="nav-label">Workspace</div>', unsafe_allow_html=True)
+    st.markdown('<div class="aureon-brand">aureon.</div><div class="aureon-subtitle">Investment research</div>', unsafe_allow_html=True)
+    st.markdown('<div class="nav-label">Workspace</div>', unsafe_allow_html=True)
     for module in pages:
         st.button(module, key=f"nav_{module}", type="primary" if st.session_state.research_page == module else "secondary", use_container_width=True, on_click=lambda name=module: st.session_state.update(research_page=name))
     st.markdown('<div class="settings-label">Research settings</div>', unsafe_allow_html=True)
