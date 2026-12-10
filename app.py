@@ -35,60 +35,39 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-GOLD = "#D9C49A"
-BG = "#101216"
-PANEL = "#191C22"
-IVORY = "#F1EDE4"
+ACCENT = "#B8ACDF"
+BG = "#101014"
+PANEL = "#19191F"
+IVORY = "#E8E8EC"
 
 COLORS = [
-    "#D9C49A", "#82A99A", "#879BC1",
-    "#B98282", "#B4A0C8", "#C99B71",
-    "#A0A5AE"
+    "#B8ACDF", "#829B91", "#8495B7",
+    "#C18D96", "#9383B8", "#C1A586",
+    "#A0A0AE"
 ]
 
 # VISUAL IDENTITY
 
 st.markdown("""
 <style>
-.stApp {
-    background-color: #101216;
-    color: #F1EDE4;
-}
-[data-testid="stSidebar"] {
-    background-color: #15181D;
-    border-right: 1px solid #30343B;
-}
-[data-testid="stMetric"] {
-    background-color: #191C22;
-    border: 1px solid #30343B;
-    border-radius: 10px;
-    padding: 18px;
-}
-[data-testid="stMetricValue"] {
-    color: #D9C49A;
-}
-h1, h2, h3 {
-    color: #F1EDE4 !important;
-    font-weight: 500 !important;
-}
-.stTabs [data-baseweb="tab-list"] {
-    gap: 20px;
-}
-.stTabs [aria-selected="true"] {
-    color: #D9C49A !important;
-}
-.aureon-brand {
-    font-family: Georgia, serif;
-    font-size: 42px;
-    letter-spacing: 12px;
-    color: #D9C49A;
-}
-.aureon-subtitle {
-    font-size: 11px;
-    letter-spacing: 4px;
-    color: #A0A5AE;
-    margin-bottom: 25px;
-}
+.stApp {background:#101014;color:#E8E8EC;}
+.block-container {max-width:1440px;padding:2.4rem 3rem 3rem;}
+[data-testid="stSidebar"] {background:#15151B;border-right:1px solid #303039;}
+[data-testid="stSidebar"] .block-container {padding-top:1.5rem;}
+[data-testid="stMetric"] {background:#19191F;border:1px solid #303039;border-radius:8px;padding:14px 16px;min-width:0;}
+[data-testid="stMetricValue"] {color:#E8E8EC;font-size:clamp(1.1rem,2vw,1.65rem);font-variant-numeric:tabular-nums;}
+[data-testid="stMetricLabel"] p {font-size:.79rem;color:#A0A0AE;white-space:normal;}
+h1,h2,h3 {color:#E8E8EC!important;font-weight:600!important;letter-spacing:-.025em;}
+h1 {font-size:2rem!important;} h2 {font-size:1.5rem!important;} h3 {font-size:1.15rem!important;}
+.stCaption, [data-testid="stCaptionContainer"] {color:#A0A0AE;}
+.stButton button,.stDownloadButton button {border-radius:6px;border-color:#393944;}
+[data-testid="stDataFrame"] {border:1px solid #303039;border-radius:7px;}
+.aureon-brand {font-size:2.2rem;font-weight:650;letter-spacing:-.065em;color:#E8E8EC;line-height:1.1;}
+.aureon-subtitle {font-size:.85rem;color:#A0A0AE;margin:8px 0 20px;}
+.eyebrow {font-size:.68rem;letter-spacing:.16em;color:#B8ACDF;font-weight:600;margin-bottom:10px;}
+[data-baseweb="tag"] {background:#343044!important;color:#E8E8EC!important;}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:6px;}
+@media(max-width:700px){.block-container{padding:1.5rem 1rem;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -96,21 +75,22 @@ h1, h2, h3 {
 def style_chart(fig, height=430):
     fig.update_layout(
         template="plotly_dark",
-        paper_bgcolor=BG,
-        plot_bgcolor=BG,
+        paper_bgcolor=PANEL,
+        plot_bgcolor=PANEL,
         font=dict(color=IVORY, size=12),
         colorway=COLORS,
         height=height,
-        margin=dict(l=20, r=20, t=45, b=30),
+        margin=dict(l=24, r=24, t=24, b=65),
         legend=dict(
             orientation="h",
-            y=-0.18
+            y=-0.20
         ),
-        hovermode="closest"
+        hovermode="closest",
+        hoverlabel=dict(bgcolor=PANEL, font_color=IVORY)
     )
 
-    fig.update_xaxes(gridcolor="#292D35")
-    fig.update_yaxes(gridcolor="#292D35")
+    fig.update_xaxes(gridcolor="#292932")
+    fig.update_yaxes(gridcolor="#292932")
 
     return fig
 
@@ -118,7 +98,9 @@ def style_chart(fig, height=430):
 def show_chart(fig, height=430):
     st.plotly_chart(
         style_chart(fig, height),
-        use_container_width=True
+        use_container_width=True,
+        theme=None,
+        config={"displaylogo": False, "scrollZoom": False}
     )
 
 
@@ -159,8 +141,11 @@ def portfolio_analysis(returns, rf):
 
 # SIDEBAR
 
-st.sidebar.markdown("## AUREON")
-st.sidebar.caption("RESEARCH TERMINAL")
+st.sidebar.markdown('<div class="aureon-brand">aureon.</div>', unsafe_allow_html=True)
+st.sidebar.caption("Independent investment research")
+page = st.sidebar.radio("Research modules", ["Market Overview", "Risk Intelligence", "Portfolio Lab", "Backtesting", "Methodology"])
+st.sidebar.divider()
+st.sidebar.markdown("**Research settings**")
 st.sidebar.divider()
 
 stocks = st.sidebar.multiselect(
@@ -205,18 +190,75 @@ if st.sidebar.button("Refresh market data"):
 
 
 # HEADER
+st.markdown('<div class="eyebrow">AUREON / EQUITY RESEARCH</div>', unsafe_allow_html=True)
+st.title(page)
+subtitles = {
+    "Market Overview": "Historical performance and price trends across your selected equities.",
+    "Risk Intelligence": "Compare return, downside risk and diversification.",
+    "Portfolio Lab": "Explore the trade-off between estimated return and portfolio risk.",
+    "Backtesting": "Evaluate allocation strategies on historical data excluded from training.",
+    "Methodology": "Data sources, calculation methods and research limitations."
+}
+st.caption(subtitles[page])
 
-st.markdown(
-    '<div class="aureon-brand">AUREON</div>',
-    unsafe_allow_html=True
-)
+# TAB 5: METHODOLOGY
 
-st.markdown(
-    '<div class="aureon-subtitle">'
-    'QUANTITATIVE INVESTMENT INTELLIGENCE'
-    '</div>',
-    unsafe_allow_html=True
-)
+if page == "Methodology":
+
+    st.subheader("Research framework")
+
+    st.markdown("""
+    ### Data
+    Adjusted daily closing prices are retrieved from
+    Yahoo Finance. Returns are calculated using
+    percentage changes between consecutive observations.
+
+    ### Performance metrics
+    - Annualised return: compounded historical growth.
+    - Volatility: daily standard deviation annualised
+      using the square root of 252.
+    - Sharpe ratio: annualised excess return relative
+      to total volatility.
+    - Sortino ratio: excess return relative to
+      downside deviation.
+    - Beta: covariance with the benchmark divided
+      by benchmark variance.
+    - Maximum drawdown: largest historical
+      peak-to-trough decline.
+
+    ### Portfolio construction
+    Aureon applies Modern Portfolio Theory using
+    historical mean returns and covariance estimates.
+
+    Portfolio optimisation uses the SLSQP algorithm
+    with long-only weights summing to one.
+
+    Monte Carlo simulations generate 10,000 random
+    portfolio allocations using a fixed random seed.
+
+    ### Validation
+    Historical observations are divided chronologically
+    into training and testing periods. Portfolio weights
+    are estimated exclusively from the training period.
+
+    ### Assumptions and limitations
+    - 252 trading days per year.
+    - Constant, configurable risk-free rate.
+    - No short selling or leverage.
+    - Daily rebalancing without trading costs.
+    - Potential survivorship and selection bias.
+    - Historical correlations and expected returns
+      may not persist.
+    - Yahoo Finance data may contain errors or gaps.
+    - Repeated tuning against test results can
+      compromise out-of-sample validity.
+
+    This platform is an educational research project,
+    not an investment recommendation service.
+    """)
+
+    st.caption("AUREON · Developed by Amulya · Educational research")
+    st.stop()
 
 if len(stocks) < 2:
     st.warning("Select at least two equities.")
@@ -261,51 +303,27 @@ st.caption(
 # KEY PERFORMANCE INDICATORS
 
 best_return = summary["Annualized Return"].idxmax()
-best_sharpe = summary["Sharpe Ratio"].idxmax()
+best_sharpe = summary["Sharpe Ratio"].dropna().idxmax() if summary["Sharpe Ratio"].notna().any() else None
 lowest_risk = summary["Annualized Volatility"].idxmin()
 
-c1, c2, c3, c4 = st.columns(4)
-
-c1.metric(
-    "Highest annualised return",
-    best_return,
-    f'{summary.loc[best_return, "Annualized Return"]:.2%}'
-)
-
-c2.metric(
-    "Highest Sharpe ratio",
-    best_sharpe,
-    f'{summary.loc[best_sharpe, "Sharpe Ratio"]:.2f}'
-)
-
-c3.metric(
-    "Lowest volatility",
-    lowest_risk,
-    f'{summary.loc[lowest_risk, "Annualized Volatility"]:.2%}',
-    delta_color="off"
-)
-
-c4.metric(
-    "Benchmark annualised return",
-    f"{annualized_return(benchmark):.2%}"
-)
-
-st.divider()
-
-tabs = st.tabs([
-    "Market Overview",
-    "Risk Intelligence",
-    "Portfolio Lab",
-    "Backtesting",
-    "Methodology"
-])
-
+if page == "Market Overview":
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Highest annual return", f'{summary.loc[best_return, "Annualized Return"]:.2%}', help=f"{best_return}: highest compounded annual historical return.")
+    c1.caption(best_return)
+    c2.metric("Highest Sharpe ratio", f'{summary.loc[best_sharpe, "Sharpe Ratio"]:.2f}' if best_sharpe is not None else "N/A", help="Excess return per unit of total volatility.")
+    c2.caption(best_sharpe or "Unavailable")
+    c3.metric("Lowest volatility", f'{summary.loc[lowest_risk, "Annualized Volatility"]:.2%}', help="Annualised variability of daily returns.")
+    c3.caption(lowest_risk)
+    c4.metric("Benchmark return", f"{annualized_return(benchmark):.2%}")
+    c4.caption("SPY · annualised")
+    st.divider()
 
 # TAB 1: MARKET OVERVIEW
 
-with tabs[0]:
+if page == "Market Overview":
 
     st.subheader("Historical equity performance")
+    st.caption("Cumulative return shows how much each asset gained or lost over the selected period.")
 
     cumulative = cumulative_returns(all_returns)
 
@@ -335,21 +353,21 @@ with tabs[0]:
         x=prices.index,
         y=prices[selected],
         name="Adjusted price",
-        line=dict(color=GOLD, width=2)
+        line=dict(color=ACCENT, width=2)
     ))
 
     fig.add_trace(go.Scatter(
         x=prices.index,
         y=averages["MA50"][selected],
         name="50-day moving average",
-        line=dict(color="#82A99A")
+        line=dict(color="#829B91")
     ))
 
     fig.add_trace(go.Scatter(
         x=prices.index,
         y=averages["MA200"][selected],
         name="200-day moving average",
-        line=dict(color="#879BC1")
+        line=dict(color="#8495B7")
     ))
 
     fig.update_yaxes(title="Price (USD)")
@@ -364,9 +382,11 @@ with tabs[0]:
 
 # TAB 2: RISK INTELLIGENCE
 
-with tabs[1]:
+if page == "Risk Intelligence":
 
     st.subheader("Equity performance scorecard")
+    with st.expander("How to read these metrics"):
+        st.markdown("**Annualised return:** compounded yearly growth.  \n**Volatility:** variability of returns.  \n**Sharpe:** excess return per unit of total risk.  \n**Sortino:** excess return per unit of downside risk.  \n**Drawdown:** decline from a historical peak.  \n**Beta:** sensitivity to benchmark movements.")
 
     st.dataframe(
         format_summary(summary),
@@ -395,7 +415,7 @@ with tabs[1]:
                 marker=dict(
                     size=15,
                     color=summary["Sharpe Ratio"].to_numpy(),
-                    colorscale=["#34584E", GOLD],
+                    colorscale=["#34584E", ACCENT],
                     showscale=True,
                     colorbar=dict(title="Sharpe Ratio")
                 )
@@ -428,8 +448,8 @@ with tabs[1]:
             text_auto=".2f",
             color_continuous_scale=[
                 "#365D78",
-                "#191C22",
-                GOLD
+                "#19191F",
+                ACCENT
             ],
             zmin=-1,
             zmax=1,
@@ -460,9 +480,10 @@ with tabs[1]:
 
 # TAB 3: PORTFOLIO LAB
 
-with tabs[2]:
+if page == "Portfolio Lab":
 
-    st.subheader("Modern Portfolio Theory")
+    st.subheader("Portfolio opportunity set")
+    st.caption("Each dot represents a possible allocation. The frontier traces the minimum estimated risk for a range of target returns.")
 
     st.caption(
         "Full-sample estimates · Long-only portfolios · "
@@ -484,7 +505,7 @@ with tabs[2]:
             color_continuous_scale=[
                 "#263B46",
                 "#6F9484",
-                GOLD
+                ACCENT
             ],
             opacity=0.5
         )
@@ -503,8 +524,8 @@ with tabs[2]:
             ))
 
         for name, weights, color in [
-            ("Maximum Sharpe", max_w, GOLD),
-            ("Minimum Volatility", min_w, "#82A99A")
+            ("Maximum Sharpe", max_w, ACCENT),
+            ("Minimum Volatility", min_w, "#829B91")
         ]:
 
             ret, vol, sr = portfolio_statistics(
@@ -595,7 +616,7 @@ with tabs[2]:
 
 # TAB 4: BACKTESTING
 
-with tabs[3]:
+if page == "Backtesting":
 
     st.subheader("Out-of-sample portfolio validation")
 
@@ -716,61 +737,6 @@ with tabs[3]:
         st.error(f"Backtesting unavailable: {error}")
 
 
-# TAB 5: METHODOLOGY
-
-with tabs[4]:
-
-    st.subheader("Research methodology")
-
-    st.markdown("""
-    ### Data
-    Adjusted daily closing prices are retrieved from
-    Yahoo Finance. Returns are calculated using
-    percentage changes between consecutive observations.
-
-    ### Performance metrics
-    - Annualised return: compounded historical growth.
-    - Volatility: daily standard deviation annualised
-      using the square root of 252.
-    - Sharpe ratio: annualised excess return relative
-      to total volatility.
-    - Sortino ratio: excess return relative to
-      downside deviation.
-    - Beta: covariance with the benchmark divided
-      by benchmark variance.
-    - Maximum drawdown: largest historical
-      peak-to-trough decline.
-
-    ### Portfolio construction
-    Aureon applies Modern Portfolio Theory using
-    historical mean returns and covariance estimates.
-
-    Portfolio optimisation uses the SLSQP algorithm
-    with long-only weights summing to one.
-
-    Monte Carlo simulations generate 10,000 random
-    portfolio allocations using a fixed random seed.
-
-    ### Validation
-    Historical observations are divided chronologically
-    into training and testing periods. Portfolio weights
-    are estimated exclusively from the training period.
-
-    ### Assumptions and limitations
-    - 252 trading days per year.
-    - Constant, configurable risk-free rate.
-    - No short selling or leverage.
-    - Daily rebalancing without trading costs.
-    - Potential survivorship and selection bias.
-    - Historical correlations and expected returns
-      may not persist.
-    - Yahoo Finance data may contain errors or gaps.
-    - Repeated tuning against test results can
-      compromise out-of-sample validity.
-
-    This platform is an educational research project,
-    not an investment recommendation service.
-    """)
 
 st.divider()
 
